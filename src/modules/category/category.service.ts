@@ -26,6 +26,22 @@ const createCategory = async (payload: ICreateCategory) => {
   return result;
 };
 
+const getCategories = async () => {
+
+  const categories =
+    await prisma.category.findMany({
+      orderBy:{
+        name:"asc"
+      }
+    });
+
+
+  return categories;
+
+};
+
+
 export const categoryService = {
   createCategory,
+  getCategories,
 };

@@ -213,10 +213,191 @@ const getAllCategories = async () => {
 
   return result;
 };
+
+const getSingleService = async (serviceId: string) => {
+  const result = await prisma.service.findUnique({
+    where: {
+      id: serviceId,
+    },
+    include: {
+      category: true,
+      technician: {
+        include: {
+          user: true,
+        },
+      },
+    },
+  });
+
+  return result;
+};
+
+const getMyServices = async (
+  userId:string
+) => {
+
+
+  const technician =
+    await prisma.technicianProfile.findUnique({
+      where:{
+        userId,
+      },
+    });
+
+
+
+  if(!technician){
+    throw new Error(
+      "Technician profile not found"
+    );
+  }
+
+
+
+  const services =
+    await prisma.service.findMany({
+
+      where:{
+        technicianId:
+          technician.id,
+      },
+
+
+      include:{
+        category:true,
+      },
+
+
+      orderBy:{
+        createdAt:"desc",
+      },
+
+    });
+
+
+
+  return services;
+
+};
+
+const deleteService = async(
+  userId:string,
+  serviceId:string
+)=>{
+
+
+ const technician =
+ await prisma.technicianProfile.findUnique({
+   where:{
+     userId
+   }
+ });
+
+
+
+ if(!technician){
+   throw new Error(
+     "Technician not found"
+   );
+ }
+
+
+
+ const service =
+ await prisma.service.findFirst({
+
+   where:{
+     id:serviceId,
+
+     technicianId:
+       technician.id
+   }
+
+ });
+
+
+
+ if(!service){
+
+   throw new Error(
+     "Service not found"
+   );
+
+ }
+
+
+
+ return prisma.service.delete({
+
+   where:{
+     id:serviceId
+   }
+
+ });
+
+
+};
+
+const updateService = async (
+  userId: string,
+  serviceId: string,
+  payload: {
+    title: string;
+    description: string;
+    price: number;
+    categoryId: string;
+  }
+) => {
+  // Find technician profile
+  const technician =
+    await prisma.technicianProfile.findUnique({
+      where: {
+        userId,
+      },
+    });
+
+  if (!technician) {
+    throw new Error("Technician not found");
+  }
+
+  // Verify service belongs to this technician
+  const existingService =
+    await prisma.service.findFirst({
+      where: {
+        id: serviceId,
+        technicianId: technician.id,
+      },
+    });
+
+  if (!existingService) {
+    throw new Error("Service not found");
+  }
+
+  // Update service
+  return prisma.service.update({
+    where: {
+      id: serviceId,
+    },
+    data: {
+      title: payload.title,
+      description: payload.description,
+      price: payload.price,
+      categoryId: payload.categoryId,
+    },
+    include: {
+      category: true,
+    },
+  });
+};
+
 export const servicesservice = {
     getAllServices,
     getAllTechnicians,
     getTechnicianWithReviews,
     getAllCategories,
-    createService
+    createService,
+    getSingleService,
+    getMyServices,
+    deleteService,
+    updateService
 }

@@ -14,6 +14,46 @@ const createCategory = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getCategories = async (
+  req: Request,
+  res: Response
+) => {
+
+  try {
+
+    const categories =
+      await categoryService.getCategories();
+
+
+    res.status(200).json({
+
+      success:true,
+
+      statusCode:200,
+
+      message:
+        "Categories retrieved successfully",
+
+      data: categories,
+
+    });
+
+
+  } catch(error:any) {
+
+    res.status(500).json({
+
+      success:false,
+
+      message:error.message,
+
+    });
+
+  }
+
+};
+
 export const categoryController = {
   createCategory,
+  getCategories,
 };

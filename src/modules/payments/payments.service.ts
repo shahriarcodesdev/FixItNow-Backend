@@ -38,8 +38,8 @@ const createpayment = async (userId: string) => {
       mode: "subscription",
       customer: stripeCustomerId,
       payment_method_types: ["card"],
-      success_url: `${config.app_url}/payment?success=true&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${config.app_url}/payment?success=false`,
+      success_url: `${config.frontend_url}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${config.frontend_url}/payment/cancel`,
       metadata: {
         userId: user.id,
       },
@@ -51,7 +51,7 @@ const createpayment = async (userId: string) => {
 
         transactionId: session.id,
         stripeCustomerId,
-        status:"COMPLETED",
+        status: "COMPLETED",
       },
     });
 
@@ -162,12 +162,9 @@ const getPaymentDetails = async (paymentId: string, userId: string) => {
   return payment;
 };
 
-
 export const paymentService = {
   createpayment,
   handleStripeWebhook,
   getPaymentHistory,
-  getPaymentDetails
+  getPaymentDetails,
 };
-
-

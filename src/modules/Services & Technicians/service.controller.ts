@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import {NextFunction, Request, Response } from "express";
 import { catchAsync } from "../../utils/catchAsync";
 import { servicesservice } from "./services.service";
 import httpStatus from "http-status";
@@ -74,12 +74,110 @@ const getAllCategories = catchAsync(
   }
 );
 
+const getSingleService = catchAsync(
+  async (req: Request, res: Response) => {
+    const serviceId = req.params.serviceId as string;
+
+const result = await servicesservice.getSingleService(serviceId);
+
+    res.status(httpStatus.OK).json({
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Service retrieved successfully",
+      data: result,
+    });
+  }
+);
+
+const getMyServices = catchAsync(
+  async (req: Request, res: Response) => {
+
+    const userId = req.user!.id;
+
+
+    const result =
+      await servicesservice.getMyServices(userId);
+
+
+    res.status(httpStatus.OK).json({
+
+      success: true,
+
+      statusCode: httpStatus.OK,
+
+      message:
+        "My services retrieved successfully",
+
+      data: result,
+
+    });
+
+  }
+);
+
+const deleteService = catchAsync(
+  async(req:Request,res:Response)=>{
+
+    const userId = req.user!.id;
+
+    const serviceId =
+      req.params.id as string;
+
+
+    const result =
+      await servicesservice.deleteService(
+        userId,
+        serviceId
+      );
+
+
+    res.status(httpStatus.OK).json({
+
+      success:true,
+
+      statusCode:httpStatus.OK,
+
+      message:
+        "Service deleted successfully",
+
+      data:result
+
+    });
+
+  }
+);
+
+const updateService = catchAsync(
+  async (req: Request, res: Response) => {
+    const userId = req.user!.id;
+
+    const serviceId = req.params.id as string;
+
+    const result =
+      await servicesservice.updateService(
+        userId,
+        serviceId,
+        req.body
+      );
+
+    res.status(httpStatus.OK).json({
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Service updated successfully",
+      data: result,
+    });
+  }
+);
 
 
 export const serviceController = {
   getAllServices,
+  getSingleService,
   getAllTechnicians,
   getTechnicianWithReviews,
   getAllCategories,
   createService,
+  getMyServices,
+  deleteService,
+  updateService
 };
