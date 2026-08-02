@@ -7,10 +7,10 @@ import { RegisterUserPayload } from "./user.interface";
 
 
 
-const registerIntoDB = async(payload: RegisterUserPayload )=>{
-    const { name, email, password, role, experience, hourlyRate } = payload;
+const registerIntoDB = async (payload: RegisterUserPayload) => {
+  const { name, email, password, role } = payload;
 
- const isUserExist = await prisma.user.findUnique({
+  const isUserExist = await prisma.user.findUnique({
     where: {
       email,
     },
@@ -26,22 +26,25 @@ const registerIntoDB = async(payload: RegisterUserPayload )=>{
   );
 
   const createdUser = await prisma.user.create({
-  data: {
-    name,
-    email,
-    password: hashedPassword,
-    role,
+    data: {
+      name,
+      email,
+      password: hashedPassword,
+      role,
 
-    ...(role === "TECHNICIAN" && {
-      technician: {
-        create: {
-          experience: Number(experience),
-          hourlyRate: Number(hourlyRate),
+      ...(role === "TECHNICIAN" && {
+        technician: {
+          create: {
+            experience: 0,
+            hourlyRate: 0,
+            // bio is optional
+            // averageRating defaults to 0 automatically
+          },
         },
-      },
-    }),
-  },
-});
+      }),
+    },
+  });
+
   const user = await prisma.user.findUnique({
     where: {
       id: createdUser.id,
@@ -50,19 +53,12 @@ const registerIntoDB = async(payload: RegisterUserPayload )=>{
       password: true,
     },
     include: {
-      technician: true, // or technicianProfile depending on your schema
+      technician: true,
     },
   });
 
   return user;
-
-
-
-
-
-
-
-}
+};
 
 const getMyProfile = async (userId : string) => {
 
