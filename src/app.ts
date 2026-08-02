@@ -83,7 +83,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 app.get("/", (req: Request, res: Response) => {
-  res.send("hello world app ");
+  res.send("Welcome to fixNow Backend API");
 });
 
 app.use("/api/users", userRoutes);
