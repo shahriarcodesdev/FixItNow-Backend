@@ -35,3 +35,8 @@ enum SubscriptionStatus {
   CANCELLED
   
 }
+
+enum AuthProvider {
+  GOOGLE
+  CREDENTIAL
+}
